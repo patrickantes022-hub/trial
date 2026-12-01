@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = "ednovera-secretary-shell:" + scope + ":";
-const cacheName = prefix + "680f2e5163eaf899";
-const files = ["index.html","assets/index-DsApoN0r.js","assets/index-DImKcXur.css","manifest.webmanifest","icon-192.png","icon-512.png"].map(file => new URL(file, scope).href);
+const cacheName = prefix + "f336cc7e839cd82b";
+const files = ["index.html","assets/index-ClaEJ1_P.js","assets/index-Dx3gsCmg.css","manifest.webmanifest","icon-192.png","icon-512.png"].map(file => new URL(file, scope).href);
 const index = new URL("index.html", scope).href;
 
 self.addEventListener("install", event => {
@@ -17,6 +17,10 @@ self.addEventListener("activate", event => {
     }
     await self.clients.claim();
   })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("fetch", event => {

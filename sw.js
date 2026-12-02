@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = "ednovera-secretary-shell:" + scope + ":";
-const cacheName = prefix + "ecc7883e5caac36a";
-const files = ["assets/index-BFjFpo3p.js","assets/index-BG8JwDUx.css","assets/qr.worker-CdLAuuIH.js","assets/sheet-preview.worker-B1dleU_B.js","assets/zxing_reader-DphUacma.wasm","icon-192.png","icon-512.png","index.html","manifest.webmanifest"].map(file => new URL(file, scope).href);
+const cacheName = prefix + "9615bf7c6d7bc313";
+const files = ["assets/index-BG8JwDUx.css","assets/index-aWT64L70.js","assets/qr.worker-CdLAuuIH.js","assets/sheet-preview.worker-B1dleU_B.js","assets/zxing_reader-DphUacma.wasm","icon-192.png","icon-512.png","index.html","manifest.webmanifest"].map(file => new URL(file, scope).href);
 const index = new URL("index.html", scope).href;
 
 self.addEventListener("install", event => {

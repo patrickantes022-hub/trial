@@ -77,7 +77,11 @@ function windowEvent(code,s,now,detail=null){if(!s||!trace)return;if(code==='ope
 }
 function snapshotTrace(){if(!trace)return null;const t=trace,g=[...t.rejectGaps].sort((a,b)=>a-b),i=(g.length-1)/2;
  return {frames:t.frames.slice(),dropped:t.dropped,processed:t.seq,opened:t.opened,closed:{...t.closed},longest:t.longest,edgeCount:t.edgeCount,medianRejectGap:g.length?(g[Math.floor(i)]+g[Math.ceil(i)])/2:null,between:t.between.slice()};}
-function exportTrace(rows){if(blankSession||!selectedPracticeKey())return [];return rows.filter(r=>r.practiceOnly===true).slice(-8).map(r=>({build:r.build,form:/^[QH][1-4]$/.test(r.form)?r.form:null,result:r.result,ms:r.attemptMs??null,studentResult:r.studentCheck?.reason??null,firstValidMs:r.timing?.firstValidMs??null,
+let practiceSessionId=null;
+function exportTrace(rows){
+ if(blankSession||!selectedPracticeKey())return [];
+ practiceSessionId??=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');
+ return rows.filter(r=>r.practiceOnly===true).map((r,i)=>[r,i+1]).slice(-8).map(([r,ordinal])=>({recordId:practiceSessionId+':'+ordinal,build:r.build,form:/^[QH][1-4]$/.test(r.form)?r.form:null,result:r.result,ms:r.attemptMs??null,studentResult:r.studentCheck?.reason??null,firstValidMs:r.timing?.firstValidMs??null,
  blankReview:r.blankReview??null,comparison:r.comparison?{correct:r.comparison.correct,review:r.comparison.safeReview.length,wrong:r.comparison.silentWrong.length}:null,timeline:r.timing?.timeline??null,accuracy:r.accuracy??null}));}
 
 function camState(){const t=stream?.getVideoTracks()[0];return {track:t?{state:t.readyState,muted:t.muted,enabled:t.enabled}:null,video:{ready:v.readyState,paused:v.paused,width:v.videoWidth,height:v.videoHeight,time:Number.isFinite(v.currentTime)?Math.round(v.currentTime*1000):null},visibility:document.visibilityState};}

@@ -7,6 +7,17 @@ const causePattern=/^(?:single|skipped|double|row-untrusted|overfill|touching|ov
 const numeric=(x,scale)=>Number.isFinite(x)?Math.round(x*scale)/scale:null;
 const ratio=x=>Number.isFinite(x)&&x>=0&&x<=1?numeric(x,10000):null;
 const statusPattern=/^(?:matched|repeat-scan|unreadable|unknown-number|disagreement|duplicate-roster|review)$/;
+const idReason=/^(?:double|blank|unclear-grid|unclear-mark|unclear-overfill)$/;
+function idPositions(frame){
+ return [1,2,3].map(position=>{
+  const reasons=Array.isArray(frame?.reasons)?frame.reasons:[];
+  const exact=reasons.find(r=>r?.position===position);
+  if(frame?.kind==='number')return {position,result:'read',reason:null};
+  if(frame?.kind==='review'&&exact)return {position,result:'review',reason:idReason.test(exact.kind)?exact.kind:null};
+  if(frame?.kind==='review'&&reasons.length&&reasons.every(r=>Number.isInteger(r?.position)&&r.position>=1&&r.position<=3&&idReason.test(r.kind)))return {position,result:'read',reason:null};
+  return {position,result:'not-read',reason:frame?.kind==='not-id-sheet'?'not-id-sheet':null};
+ });
+}
 function keyFor(keys,index,name){
  if(!/^[QH][1-4]$/.test(name))return null;
  const key=keys[index]?.[name];
@@ -42,7 +53,7 @@ function summarize({key,form,records,final,initial=final,student,ids,checkedId,c
   if(full.length>=2&&full.every(f=>f.number===full[0].number))matchesPrinted=printed[form]!==null&&full[0].number===printed[form];
  }
  const code=student?.code??student?.kind??null;
- return {label:'practice-only',closeCause:/^(?:sample-cap|settled|deadline)$/.test(cause)?cause:null,items,studentNo:{matchesPrinted,code:statusPattern.test(code)?code:null,frameCodes:codes}};
+ return {label:'practice-only',closeCause:/^(?:sample-cap|settled|deadline)$/.test(cause)?cause:null,items,studentNo:{matchesPrinted,code:statusPattern.test(code)?code:null,frameCodes:codes, framePositions:checkedId?selected.map((f,i)=>idPositions((ids??[])[i]??f.studentRead)):[]}};
 }
 const api=Object.freeze({keyFor,summarize});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PilotPracticeAccuracy=api;

@@ -1,6 +1,7 @@
 ((root)=>{
 'use strict';
 const printed=Object.freeze({Q1:'027',Q2:'104',Q3:'999',Q4:null});
+const fixtureLabel=number=>Object.keys(printed).find(key=>printed[key]!==null&&printed[key]===number)??'other/redacted';
 const read=/^(?:[A-E]|Skipped|Double|Unclear)$/;
 const keyPattern=/^(?:[A-E]|Faint:[A-E]|Skipped|Double|Unclear)$/;
 const causePattern=/^(?:single|skipped|double|row-untrusted|overfill|touching|overfill-and-touching|in-between-darkness)$/;
@@ -47,13 +48,14 @@ function summarize({key,form,records,final,initial=final,student,ids,checkedId,c
   if(reasons.length)items.push({item:i+1,read:read.test(before)?before:null,expected:wanted,final:value,reason:reasons.join('; '),reasons,frames});
  }
  const codes=checkedId?selected.map(f=>({number:'full-id',review:'review','not-id-sheet':'not-id-sheet'})[f.studentRead?.kind]??null):[];
- let matchesPrinted=null;
- if(checkedId&&Object.hasOwn(printed,form)){
+ let matchesPrinted=null,readFixture=null,assignedFixture=null;
+ if(checkedId){
   const full=(ids??[]).filter(f=>f?.kind==='number');
-  if(full.length>=2&&full.every(f=>f.number===full[0].number))matchesPrinted=printed[form]!==null&&full[0].number===printed[form];
+  if(full.length>=2&&full.every(f=>f.number===full[0].number)){readFixture=fixtureLabel(full[0].number);if(Object.hasOwn(printed,form))matchesPrinted=printed[form]!==null&&full[0].number===printed[form];}
+  if(student?.kind==='matched')assignedFixture=fixtureLabel(student.number);
  }
  const code=student?.code??student?.kind??null;
- return {label:'practice-only',closeCause:/^(?:sample-cap|settled|deadline)$/.test(cause)?cause:null,items,studentNo:{matchesPrinted,code:statusPattern.test(code)?code:null,frameCodes:codes, framePositions:checkedId?selected.map((f,i)=>idPositions((ids??[])[i]??f.studentRead)):[]}};
+ return {label:'practice-only',closeCause:/^(?:sample-cap|settled|deadline)$/.test(cause)?cause:null,items,studentNo:{matchesPrinted,readFixture,assignedFixture,code:statusPattern.test(code)?code:null,frameCodes:codes, framePositions:checkedId?selected.map((f,i)=>idPositions((ids??[])[i]??f.studentRead)):[]}};
 }
 const api=Object.freeze({keyFor,summarize});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PilotPracticeAccuracy=api;

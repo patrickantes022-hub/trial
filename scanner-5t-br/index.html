@@ -35,8 +35,8 @@ a{color:#145183}.print{display:flex;flex-wrap:wrap;gap:6px 14px}
 <main><header><div class="kicker">Ednovera / practice only</div><h1>Build 5T-BR: Blank review</h1><p class="sub">Private Android practice test. Use only your existing Q2 and Q3 cut-outs. Do not use real student sheets.</p></header>
 <section id="setup"><label for="layout"><strong>1. Choose the printed form</strong></label><div class="controls"><select id="layout"><option value="0">4 per A4 • A–D</option><option value="1">2 per A4 • A–D</option><option value="2">2 per A4 • A–E</option></select></div>
 <div class="print"><a href="Ednovera_60_4up_StudentNo_Blank.pdf">4-up with Student No. (blank)</a> <a href="Ednovera_60_4up_StudentNo_Practice.pdf">4-up with Student No. (practice)</a></div><label for="practice-class"><strong>Choose a fictional class for student matching</strong></label><div class="controls"><select id="practice-class"><option value="">Answers only</option><option value="practice-a">Practice class A</option><option value="practice-b">Practice class B</option></select></div><small>Use the new 4-up form. Shade exactly one digit in each row. No real roster or grades are saved.</small><div class="print"><a href="Ednovera_60_quarter_ABCD.pdf">Four per page (A–D)</a><a href="Ednovera_60_half_ABCD.pdf">Two per page (A–D)</a><a href="Ednovera_60_half_ABCDE.pdf">Two per page (A–E)</a></div>
-<p class="print"><strong>Pre-shaded:</strong> <a href="Ednovera_60_quarter_ABCD_sample.pdf">4-up A–D</a><a href="Ednovera_60_half_ABCD_sample.pdf">2-up A–D</a><a href="Ednovera_60_half_ABCDE_sample.pdf">2-up A–E</a></p><label for="expected-form"><small>Optional: compare a pre-shaded form with its known marks</small></label><div class="controls"><select id="expected-form"><option value="">Off (your own marks)</option></select></div><small>Print A4 at <strong>Actual size (100%)</strong>. On each sheet, the top corner-square centers should be <strong>88 mm</strong> apart; the left pair is <strong>131.5 mm</strong> apart. Before cutting, check that all 16 large corners and all 16 small Student No. alignment squares print in full. Cut on the dashed lines. Test one hand-shaded sheet: the answer bubbles are 4 mm across and number bubbles are 3 mm across.</small></section>
-<section><strong>2. Scan one cut form</strong><label for="attempt-label">Choose the attempt type before tapping Next attempt </label><select id="attempt-label"><option value="already-aimed">Already aimed</option><option value="place-after-start">Place after start</option></select><div class="controls"><button id="start">Open camera</button><button id="torch" hidden>Turn on light</button><button id="stop" hidden>Stop camera</button><button id="again" hidden>Next attempt</button><button id="save-frame" hidden>Save this frame</button></div>
+<p class="print"><strong>Pre-shaded:</strong> <a href="Ednovera_60_quarter_ABCD_sample.pdf">4-up A–D</a><a href="Ednovera_60_half_ABCD_sample.pdf">2-up A–D</a><a href="Ednovera_60_half_ABCDE_sample.pdf">2-up A–E</a></p><small>Print A4 at <strong>Actual size (100%)</strong>. On each sheet, the top corner-square centers should be <strong>88 mm</strong> apart; the left pair is <strong>131.5 mm</strong> apart. Before cutting, check that all 16 large corners and all 16 small Student No. alignment squares print in full. Cut on the dashed lines. Test one hand-shaded sheet: the answer bubbles are 4 mm across and number bubbles are 3 mm across.</small></section>
+<section><strong>2. Scan one cut form</strong><label for="expected-form"><small>Practice answer key (match the Q on your card)</small></label><div class="controls"><select id="expected-form"><option value="">Off (your own marks)</option></select></div><p id="attempt-key" role="status" hidden></p><label for="attempt-label">Choose the attempt type before tapping Next attempt </label><select id="attempt-label"><option value="already-aimed">Already aimed</option><option value="place-after-start">Place after start</option></select><div class="controls"><button id="start">Open camera</button><button id="torch" hidden>Turn on light</button><button id="stop" hidden>Stop camera</button><button id="again" hidden>Next attempt</button><button id="save-frame" hidden>Save this frame</button></div>
 <div id="camera-frame" hidden><video id="video" playsinline autoplay muted hidden></video><canvas id="scan-result-frame" aria-hidden="true" hidden></canvas><svg id="scan-marks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden></svg><div id="flash" aria-hidden="true" hidden></div></div><div id="status" role="status">Ready. Keep all four black corner marks visible.</div>
 <section id="blank-review" aria-label="Confirm blank answers" hidden></section><p id="student-match" hidden></p><p id="details"></p><input type="file" id="photo" accept="image/*" hidden><button id="choose" type="button">Check a saved photo</button> <button id="log">Export practice-only log</button>
 <p><small>Photo mode is diagnostic only. Live scans confirm marks across separate camera frames.</small></p></section></main>
@@ -45,7 +45,10 @@ const by=id=>document.getElementById(id), v=by('video'),layout=by('layout');
 const practice=by('practice-class'), matchStatus=by('student-match'), seenByClass=new Map(), assignments=[];
 const form=by('expected-form'), build='5T-BR';
 function forms(){practice.disabled=Number(layout.value)!==0;if(practice.disabled)practice.value='';form.replaceChildren(new Option('Off (your own marks)',''),...Object.keys(expectedMarks[Number(layout.value)]).map(x=>new Option(x,x)));}
-const selectedPracticeKey=()=>PilotPracticeAccuracy.keyFor(expectedMarks,Number(layout.value),form.value);
+const selectedPracticeKey=(number=Number(layout.value),name=form.value)=>PilotPracticeAccuracy.keyFor(expectedMarks,number,name);
+let attemptKey=null;
+function lockAttemptKey(){const name=form.value,index=Number(layout.value);attemptKey={name,index,key:selectedPracticeKey(index,name)};form.disabled=true;const hint=by("attempt-key");hint.textContent="This attempt: "+(attemptKey.key?name:"own marks");hint.hidden=false;return attemptKey;}
+function unlockAttemptKey(){form.disabled=false;}
 let blankSession=null, previewFrames=new WeakMap();
 function syncPracticeLog(){by('log').hidden=!selectedPracticeKey()||Boolean(blankSession);by('log').disabled=Boolean(blankSession);}
 layout.onchange=()=>{forms();syncPracticeLog();};form.onchange=syncPracticeLog;forms();syncPracticeLog();
@@ -100,11 +103,11 @@ function expire(now){
   const detected=firstSeen!==null,limit=detected?5000:10000;
   if(now-(detected?firstSeen:start)<limit)return false;
   active=false;windowRead=null;previewFrames=new WeakMap();if(frameDiag)frameDiag.end=camState();const reason=frameDiag&&perf.frames===0?noFramesMessage:detected?'Form found, but the camera could not confirm a reliable result. Try again.':'Form not found within ten seconds. Check corner marks, focus and lighting.';
-  records.push({practiceOnly:Boolean(selectedPracticeKey()),build,frameSize,timing:timing(),mode:'live',layout:layout.options[layout.selectedIndex].text,form:form.value||null,result:detected?'read-timeout':'not-found',reason,detail:lastReason||null,attemptMs:Math.round(now-start),placementMs:detected?Math.round(firstSeen-start):null});
+  records.push({practiceOnly:Boolean(attemptKey?.key),build,frameSize,timing:timing(),mode:'live',layout:layout.options[layout.selectedIndex].text,form:attemptKey?.name||null,result:detected?'read-timeout':'not-found',reason,detail:lastReason||null,attemptMs:Math.round(now-start),placementMs:detected?Math.round(firstSeen-start):null});
   message(reason+(lastReason?' '+lastReason:''),'amber');by('again').hidden=false;
-  canSaveFrame=lastVideoTime>=0&&cnv.width>0&&cnv.height>0;by('save-frame').hidden=true;return true;
+  canSaveFrame=lastVideoTime>=0&&cnv.width>0&&cnv.height>0;by('save-frame').hidden=true;unlockAttemptKey();return true;
 }
-function reset(source="reused"){previewFrames=new WeakMap();clearBlankReview();trace=newTrace();cur=null;rprof=null;clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';const token=++generation;canSaveFrame=false;lastReason='';frameSize=null;const tr=stream?.getVideoTracks()[0]?.getSettings?.()??{};perf={label:by('attempt-label').value,camera:{width:tr.width??null,height:tr.height??null,frameRate:tr.frameRate??null,focusMode:tr.focusMode??null},frames:0,rejected:0,detected:0,framePreparationMs:0,readerMs:0,firstFrameMs:null,firstFourCandidatesMs:null,firstShapePassMs:null,firstValidMs:null,firstValidFrame:null,firstPresented:null,lastPresented:null,motionResets:0,rejectedDuringConfirmation:0,reasons:{},prep:[],reader:[],draw:[],readback:[],grayscale:[],confirmation:null};by('save-frame').hidden=true;active=true;firstSeen=null;windowRead=null;lastVideoTime=-1;start=performance.now();frameDiag={source,atStart:camState(),driver:v.requestVideoFrameCallback?'video-callback':'timer',callbacks:0,firstCallbackMs:null,firstProcessedMs:null,skip:{},events:[],watchdog:null,end:null,idSamples:[],idFrames:0,idCounts:{},idWindow:null};perf.frameDiagnostics=frameDiag;by('details').textContent='';by('again').hidden=true;message('Show the whole cut form inside the camera view.');loop(token);
+function reset(source="reused"){previewFrames=new WeakMap();clearBlankReview();lockAttemptKey();trace=newTrace();cur=null;rprof=null;clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';const token=++generation;canSaveFrame=false;lastReason='';frameSize=null;const tr=stream?.getVideoTracks()[0]?.getSettings?.()??{};perf={label:by('attempt-label').value,camera:{width:tr.width??null,height:tr.height??null,frameRate:tr.frameRate??null,focusMode:tr.focusMode??null},frames:0,rejected:0,detected:0,framePreparationMs:0,readerMs:0,firstFrameMs:null,firstFourCandidatesMs:null,firstShapePassMs:null,firstValidMs:null,firstValidFrame:null,firstPresented:null,lastPresented:null,motionResets:0,rejectedDuringConfirmation:0,reasons:{},prep:[],reader:[],draw:[],readback:[],grayscale:[],confirmation:null};by('save-frame').hidden=true;active=true;firstSeen=null;windowRead=null;lastVideoTime=-1;start=performance.now();frameDiag={source,atStart:camState(),driver:v.requestVideoFrameCallback?'video-callback':'timer',callbacks:0,firstCallbackMs:null,firstProcessedMs:null,skip:{},events:[],watchdog:null,end:null,idSamples:[],idFrames:0,idCounts:{},idWindow:null};perf.frameDiagnostics=frameDiag;by('details').textContent='';by('again').hidden=true;message('Show the whole cut form inside the camera view.');loop(token);
   setTimeout(()=>{if(active&&generation===token&&stream&&perf.frames===0){frameDiag.watchdog={ms:Math.round(performance.now()-start),cause:camDiagnosis(frameDiag),state:camState()};message(noFramesMessage,'amber');}},1500);
   const tick=()=>{if(active&&generation===token&&stream&&!expire(performance.now()))setTimeout(tick,125);}; setTimeout(tick,125);
 }
@@ -217,9 +220,9 @@ function confirmBlanks(readings,frames,done){
   }
   return true;
 }
-function display(readings,elapsed,photo=false,student=null,blankReview=null){
+function display(readings,elapsed,photo=false,student=null,blankReview=null,keySnapshot=attemptKey){
   const skip=[],double=[],unclear=[];readings.forEach((x,i)=>{if(x==='Skipped')skip.push(i+1);else if(x==='Double')double.push(i+1);else if(x==='Unclear')unclear.push(i+1);});
-  const expected=expectedMarks[Number(layout.value)][form.value];
+  const expected=keySnapshot?.key??null;
   const comparison=expected?{correct:0,safeReview:[],silentWrong:[]}:null;
   if(comparison)readings.forEach((got,i)=>{
     const wanted=expected[i],actual=wanted.startsWith('Faint:')?wanted.slice(6):wanted;
@@ -236,9 +239,9 @@ function display(readings,elapsed,photo=false,student=null,blankReview=null){
   by('details').textContent='Confirmed blank (no point): '+(skip.join(', ')||'none')+' | Double: '+(double.join(', ')||'none')+' | Unclear: '+(unclear.join(', ')||'none')+tick+'\n'+readings.map((x,i)=>(i+1)+':'+({Skipped:'—',Double:'×',Unclear:'?'}[x]||x)).join('  ');
     const compare=comparison===null?'':comparison.correct===60?'\nPilot comparison: all 60 matched.':'\nPilot comparison: '+comparison.correct+' correct, '+comparison.safeReview.length+' safe review, '+comparison.silentWrong.length+' silent wrong. '+(comparison.silentWrong.length?'Wrong items: '+comparison.silentWrong.map(x=>x.item).join(', '):'');
   by('details').textContent+=compare;
-  records.push({blankReview,build,frameSize,timing:photo?null:timing(),form:form.value||null,comparison,placementMs:placement,mode:photo?'photo':'live',layout:layout.options[layout.selectedIndex].text,elapsedFromFirstDetectionMs:elapsed,attemptMs:start===null?null:Math.round(performance.now()-start),result:review?'review':'read',studentCheck:student?{status:student.kind,reason:student.code??(student.kind==='matched'?'matched':'review')}:null,readings,...(student?{studentAssignment:student.kind}:null)});
+  records.push({blankReview,build,frameSize,timing:photo?null:timing(),form:keySnapshot?.name||null,comparison,placementMs:placement,mode:photo?'photo':'live',layout:layout.options[layout.selectedIndex].text,elapsedFromFirstDetectionMs:elapsed,attemptMs:start===null?null:Math.round(performance.now()-start),result:review?'review':'read',studentCheck:student?{status:student.kind,reason:student.code??(student.kind==='matched'?'matched':'review')}:null,readings,...(student?{studentAssignment:student.kind}:null)});
 }
-function stop(){previewFrames=new WeakMap();gray=null;if(blankSession){by("details").textContent="";message("Unfinished blank review discarded.");}clearBlankReview();clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';generation++;canSaveFrame=false;by('save-frame').hidden=true;active=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;v.hidden=true;by('camera-frame').hidden=true;by('setup').hidden=false;by('flash').hidden=true;layout.disabled=false;form.disabled=false;practice.disabled=Number(layout.value)!==0;by('start').hidden=false;by('stop').hidden=true;by('torch').hidden=true;by('again').hidden=true;}
+function stop(){previewFrames=new WeakMap();gray=null;if(blankSession){by("details").textContent="";message("Unfinished blank review discarded.");}clearBlankReview();clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';generation++;canSaveFrame=false;by('save-frame').hidden=true;active=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;v.hidden=true;by('camera-frame').hidden=true;by('setup').hidden=false;by('flash').hidden=true;layout.disabled=false;unlockAttemptKey();by('attempt-key').hidden=true;attemptKey=null;practice.disabled=Number(layout.value)!==0;by('start').hidden=false;by('stop').hidden=true;by('torch').hidden=true;by('again').hidden=true;}
 function clearAnswerOverlay(){
   const pic=by('scan-result-frame'), svg=by('scan-marks');
   pic.hidden=true;svg.setAttribute("hidden","");svg.replaceChildren();
@@ -287,7 +290,7 @@ function finishWindow(snapshot,now,cause,readings=PilotConfirm.resolve(snapshot.
   active=false;windowRead=null;
   perf.confirmation={cause,frames:snapshot.frames.length,elapsedMs:Math.round(now-snapshot.at),unclearByFrame:snapshot.frames.map(frame=>frame.rowDiagnostics??[]),disagreements:readings.flatMap((out,i)=>new Set(snapshot.frames.map(f=>f.readings[i])).size>1?[{item:i+1,settled:out!=='Unclear'}]:[])};
   const elapsed=Math.round(now-firstSeen), attemptMs=Math.round(now-start);
-  const initial=readings;
+  const initial=readings,keySnapshot=attemptKey;
   const score=(readings,blankReview)=>{
   let student=null,diagnosticIds=null;
   if(practice.value){
@@ -299,10 +302,11 @@ function finishWindow(snapshot,now,cause,readings=PilotConfirm.resolve(snapshot.
     if(frameDiag)frameDiag.idWindow.usedCorrectedMatch=result.kind==='matched'&&windowId.ids.some(f=>f?.kind==='number'&&f.translation);
     if(result.kind==='matched'){assignments.push({classId:id,studentNumber:result.number,readings:[...readings]});seen.add(result.number);seenByClass.set(id,seen);}
   }
-  display(readings,elapsed,false,student,blankReview);records.at(-1).attemptMs=attemptMs;by('again').hidden=false;
-  const key=selectedPracticeKey();
-  if(key&&records.length){const last=records.at(-1);last.practiceOnly=true;try{last.accuracy=PilotPracticeAccuracy.summarize({key,form:form.value,records:snapshot.frames,final:readings,initial,student,ids:diagnosticIds,checkedId:Boolean(practice.value),cause});}catch(err){console.warn('Practice diagnostic unavailable');}}
+  display(readings,elapsed,false,student,blankReview,keySnapshot);records.at(-1).attemptMs=attemptMs;by('again').hidden=false;
+  const key=keySnapshot?.key;
+  if(key&&records.length){const last=records.at(-1);last.practiceOnly=true;try{last.accuracy=PilotPracticeAccuracy.summarize({key,form:keySnapshot.name,records:snapshot.frames,final:readings,initial,student,ids:diagnosticIds,checkedId:Boolean(practice.value),cause});}catch(err){console.warn('Practice diagnostic unavailable');}}
   if(!blankReview)try{showAnswerOverlay(snapshot.shape,readings);}catch(err){clearAnswerOverlay();console.warn('Answer overlay unavailable:',err.message);}
+  unlockAttemptKey();
   };
   const photos=readings.includes("Skipped")?snapshot.frames.map(frame=>previewFrames.get(frame)).filter(Boolean):[];
   previewFrames=new WeakMap();
@@ -351,16 +355,17 @@ function loop(token){
 by('start').onclick=async()=>{try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Live camera requires an HTTPS page (or localhost). Use a saved photo to check this copy.');
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-  v.srcObject=stream;v.hidden=false;by('camera-frame').hidden=false;await v.play();by('setup').hidden=true;by('start').hidden=true;by('stop').hidden=false;layout.disabled=true;form.disabled=true;practice.disabled=true;
+  v.srcObject=stream;v.hidden=false;by('camera-frame').hidden=false;await v.play();by('setup').hidden=true;by('start').hidden=true;by('stop').hidden=false;layout.disabled=true;practice.disabled=true;
   const track=stream.getVideoTracks()[0];for(const k of ['ended','mute','unmute'])track.addEventListener(k,()=>{if(stream?.getVideoTracks()[0]===track)camEvent('track-'+k);});lit=false;by('torch').textContent='Turn on light';by('torch').hidden=!track.getCapabilities?.().torch;reset('opened');
 }catch(e){stop();message(e.name==='NotAllowedError'?'Camera access was denied. Allow camera access or choose a saved photo.':e.message,'amber');}};
 by('stop').onclick=()=>{stop();message('Camera stopped.');};by('again').onclick=()=>{if(!blankSession)reset('reused');};
 by('torch').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!lit}]});lit=!lit;by('torch').textContent=lit?'Turn off light':'Turn on light';}catch{message('Your browser could not turn on the light.','amber');}};
-by('choose').onclick=()=>{if(!blankSession)by('photo').click();};by('photo').onchange=async(e)=>{if(!e.target.files.length)return;stop();try{start=performance.now();const im=await createImageBitmap(e.target.files[0]);const r=pixels(im,im.width,im.height);im.close();if(!r.ok){message(r.reason,'amber');by('details').textContent='';records.push({build,frameSize,mode:'photo',result:'unread',reason:r.reason});}else {const photo=r.readings.includes('Skipped')?snapshotForReview(r):null;confirmBlanks(r.readings,photo?[photo]:[],(confirmed,stats)=>{
- display(confirmed,null,true,null,stats);
- const key=selectedPracticeKey();
- if(key){const last=records.at(-1);last.practiceOnly=true;last.accuracy=PilotPracticeAccuracy.summarize({key,form:form.value,records:[r],final:confirmed,initial:r.readings,checkedId:false});}
-});}}catch{message('Could not open that image.','amber');}e.target.value='';};
+by('choose').onclick=()=>{if(!blankSession)by('photo').click();};by('photo').onchange=async(e)=>{if(!e.target.files.length)return;stop();const keySnapshot=lockAttemptKey();try{start=performance.now();const im=await createImageBitmap(e.target.files[0]);const r=pixels(im,im.width,im.height);im.close();if(!r.ok){message(r.reason,'amber');by('details').textContent='';records.push({build,frameSize,mode:'photo',result:'unread',reason:r.reason});unlockAttemptKey();}else {const photo=r.readings.includes('Skipped')?snapshotForReview(r):null;confirmBlanks(r.readings,photo?[photo]:[],(confirmed,stats)=>{
+ display(confirmed,null,true,null,stats,keySnapshot);
+ const key=keySnapshot.key;
+ if(key){const last=records.at(-1);last.practiceOnly=true;last.accuracy=PilotPracticeAccuracy.summarize({key,form:keySnapshot.name,records:[r],final:confirmed,initial:r.readings,checkedId:false});}
+ unlockAttemptKey();
+});}}catch{unlockAttemptKey();message('Could not open that image.','amber');}e.target.value='';};
 by('log').onclick=()=>{if(blankSession||!selectedPracticeKey())return;const a=document.createElement('a');a.download='Ednovera-5T-BR-practice-log.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(exportTrace(records))],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 window.addEventListener('pagehide',stop);
 </script></html>

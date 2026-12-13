@@ -1,0 +1,362 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ednovera Build 5T-BR</title>
+<style>
+#blank-review [hidden],#blank-review[hidden]{display:none}
+#blank-review fieldset{margin:.85rem 0;padding:.75rem;border:1px solid #a5b2be;border-radius:.75rem;min-width:0}
+#blank-review canvas{display:block;width:min(100%,21rem);height:auto;margin:.35rem 0 .65rem;background:white;border:1px solid #94a3b8;border-radius:.3rem}
+#blank-review .controls{display:flex;flex-wrap:wrap;gap:.5rem}
+#blank-review button{min-height:44px}
+#blank-review legend{font-weight:750;font-size:1.1rem}
+
+:root{color-scheme:light;font:16px/1.5 system-ui;color:#172635;background:#f1f5f9}*{box-sizing:border-box}
+body{margin:0}main{max-width:680px;margin:auto;padding:22px}
+header{margin-bottom:20px}h1{margin:0;font-size:clamp(26px,6vw,39px);line-height:1.15}p{margin:.5rem 0 1rem}
+small,.sub{color:#536579}.kicker{letter-spacing:.13em;text-transform:uppercase;font-weight:750;font-size:.7rem;color:#215284}
+section{background:white;border:1px solid #d6e1ec;border-radius:16px;padding:16px;margin-bottom:16px}
+button,select,.upload{font:inherit;padding:9px 12px;border:1px solid #a8bacb;border-radius:9px;background:white;color:#172635;cursor:pointer}
+#start{background:#174c78;color:white;border-color:#174c78}button[hidden],video[hidden],#frame[hidden]{display:none}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#camera-frame{position:relative} #camera-frame[hidden],#setup[hidden],#flash[hidden]{display:none} #flash{position:absolute;inset:auto 12px 12px;pointer-events:none;padding:9px;text-align:center;border-radius:10px;font-weight:800;background:#d7f8e4;color:#094c27} #flash[data-state=amber]{background:#fff0c8;color:#5c3901} video{width:100%;max-height:59vh;background:#132432;border-radius:12px;display:block;object-fit:contain}
+#status{padding:12px;border-radius:8px;background:#eef4fa;font-weight:700}
+#status[data-state=green]{background:#d7f8e4;color:#094c27}#status[data-state=amber]{background:#fff0c8;color:#5c3901}
+#details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
+a{color:#145183}.print{display:flex;flex-wrap:wrap;gap:6px 14px}
+
+
+/* Review snapshot is local only. The overlay never participates in grading. */
+#scan-result-frame,#scan-marks{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;pointer-events:none}
+#scan-result-frame{object-fit:contain;background:#132432}
+#scan-result-frame[hidden],#scan-marks[hidden]{display:none}
+.scan-selected{fill:#58f6a6;fill-opacity:.37;stroke:#087843;stroke-width:1.6px;vector-effect:non-scaling-stroke;opacity:0;animation:reveal-answer 180ms ease-out var(--hit) forwards}
+.scan-pencil{fill:#b0ffd4;fill-opacity:.94;filter:drop-shadow(0 0 4px #53fca9);animation:ans-sweep 850ms ease-out forwards;will-change:transform,opacity}
+@keyframes reveal-answer{from{opacity:0}to{opacity:1}}
+@keyframes ans-sweep{0%{transform:translateY(0);opacity:.25}14%{opacity:1}82%{opacity:.85}100%{transform:translateY(var(--travel));opacity:0}}
+@media(prefers-reduced-motion:reduce){.scan-selected{animation:none;opacity:1}.scan-pencil{display:none}}
+</style>
+<main><header><div class="kicker">Ednovera / practice only</div><h1>Build 5T-BR: Blank review</h1><p class="sub">Private Android practice test. Use only your existing Q2 and Q3 cut-outs. Do not use real student sheets.</p></header>
+<section id="setup"><label for="layout"><strong>1. Choose the printed form</strong></label><div class="controls"><select id="layout"><option value="0">4 per A4 • A–D</option><option value="1">2 per A4 • A–D</option><option value="2">2 per A4 • A–E</option></select></div>
+<div class="print"><a href="Ednovera_60_4up_StudentNo_Blank.pdf">4-up with Student No. (blank)</a> <a href="Ednovera_60_4up_StudentNo_Practice.pdf">4-up with Student No. (practice)</a></div><label for="practice-class"><strong>Choose a fictional class for student matching</strong></label><div class="controls"><select id="practice-class"><option value="">Answers only</option><option value="practice-a">Practice class A</option><option value="practice-b">Practice class B</option></select></div><small>Use the new 4-up form. Shade exactly one digit in each row. No real roster or grades are saved.</small><div class="print"><a href="Ednovera_60_quarter_ABCD.pdf">Four per page (A–D)</a><a href="Ednovera_60_half_ABCD.pdf">Two per page (A–D)</a><a href="Ednovera_60_half_ABCDE.pdf">Two per page (A–E)</a></div>
+<p class="print"><strong>Pre-shaded:</strong> <a href="Ednovera_60_quarter_ABCD_sample.pdf">4-up A–D</a><a href="Ednovera_60_half_ABCD_sample.pdf">2-up A–D</a><a href="Ednovera_60_half_ABCDE_sample.pdf">2-up A–E</a></p><label for="expected-form"><small>Optional: compare a pre-shaded form with its known marks</small></label><div class="controls"><select id="expected-form"><option value="">Off (your own marks)</option></select></div><small>Print A4 at <strong>Actual size (100%)</strong>. On each sheet, the top corner-square centers should be <strong>88 mm</strong> apart; the left pair is <strong>131.5 mm</strong> apart. Before cutting, check that all 16 large corners and all 16 small Student No. alignment squares print in full. Cut on the dashed lines. Test one hand-shaded sheet: the answer bubbles are 4 mm across and number bubbles are 3 mm across.</small></section>
+<section><strong>2. Scan one cut form</strong><label for="attempt-label">Choose the attempt type before tapping Next attempt </label><select id="attempt-label"><option value="already-aimed">Already aimed</option><option value="place-after-start">Place after start</option></select><div class="controls"><button id="start">Open camera</button><button id="torch" hidden>Turn on light</button><button id="stop" hidden>Stop camera</button><button id="again" hidden>Next attempt</button><button id="save-frame" hidden>Save this frame</button></div>
+<div id="camera-frame" hidden><video id="video" playsinline autoplay muted hidden></video><canvas id="scan-result-frame" aria-hidden="true" hidden></canvas><svg id="scan-marks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden></svg><div id="flash" aria-hidden="true" hidden></div></div><div id="status" role="status">Ready. Keep all four black corner marks visible.</div>
+<section id="blank-review" aria-label="Confirm blank answers" hidden></section><p id="student-match" hidden></p><p id="details"></p><input type="file" id="photo" accept="image/*" hidden><button id="choose" type="button">Check a saved photo</button> <button id="log">Export practice-only log</button>
+<p><small>Photo mode is diagnostic only. Live scans confirm marks across separate camera frames.</small></p></section></main>
+<script src="omr-grid-cut-accuracy-local.js"></script><script src="layout-data.js"></script><script src="confirm-window-local.js"></script><script src="student-number-window-local.js"></script><script src="header-anchor-translation-local.js"></script><script src="student-number-translation-local.js"></script><script src="practice-accuracy-local.js"></script><script>
+const by=id=>document.getElementById(id), v=by('video'),layout=by('layout');
+const practice=by('practice-class'), matchStatus=by('student-match'), seenByClass=new Map(), assignments=[];
+const form=by('expected-form'), build='5T-BR';
+function forms(){practice.disabled=Number(layout.value)!==0;if(practice.disabled)practice.value='';form.replaceChildren(new Option('Off (your own marks)',''),...Object.keys(expectedMarks[Number(layout.value)]).map(x=>new Option(x,x)));}
+const selectedPracticeKey=()=>PilotPracticeAccuracy.keyFor(expectedMarks,Number(layout.value),form.value);
+let blankSession=null, previewFrames=new WeakMap();
+function syncPracticeLog(){by('log').hidden=!selectedPracticeKey()||Boolean(blankSession);by('log').disabled=Boolean(blankSession);}
+layout.onchange=()=>{forms();syncPracticeLog();};form.onchange=syncPracticeLog;forms();syncPracticeLog();
+const cnv=document.createElement('canvas'),ctx=cnv.getContext('2d',{willReadFrequently:true});
+let stream=null,active=false,windowRead=null,firstSeen=null,start=null,generation=0,lastVideoTime=-1,lit=false,records=[],canSaveFrame=false,lastReason='',frameSize=null,gray=null,perf=null;
+const summarize=a=>{if(!a.length)return {median:null,max:null};const v=[...a].sort((x,y)=>x-y),m=(v.length-1)/2;return {median:(v[Math.floor(m)]+v[Math.ceil(m)])/2,max:v.at(-1)};};
+function timing(){if(!perf)return null;const {prep,reader,draw,readback,grayscale,firstPresented,lastPresented,firstValidFrame,...rest}=perf;return {...rest,timeline:snapshotTrace(),notes:{reasons:"Deepest stage reached by any candidate on each rejected frame, not necessarily the reason the best candidate failed.",firstFourCandidatesMs:"Approximate only; candidates can be bubbles or nearby forms.",firstShapePassMs:"First frame with a corner set that passed the basic shape checks.",framesPresented:"Browser-presented frames between first and last processed callbacks, inclusive; not the raw sensor count.",framesDuringConfirmation:"Processed frames after the first valid frame."},framesPresented:firstPresented===null?null:lastPresented-firstPresented+1,framesDuringConfirmation:firstValidFrame===null?0:perf.frames-firstValidFrame,framePreparation:summarize(prep),reader:summarize(reader),prepBreakdown:{draw:summarize(draw),readback:summarize(readback),grayscale:summarize(grayscale)}};}
+const noFramesMessage='No camera frame received. Tap Stop camera, then Open camera.';
+let frameDiag=null;
+let trace=null,cur=null,rprof=null;
+const round=(x,n=1)=>Number.isFinite(x)?Math.round(x*n)/n:null;
+function newTrace(){return {frames:[],dropped:0,opened:0,closed:{},seq:0,longest:0,run:0,edgeCount:0,rejectGaps:[],lastReject:null,between:[]};}
+function capture(r,now,presented,old){
+ const t=trace;if(!t)return null;const {width:w,height:h}=cnv;
+ const delta=old&&r.ok?Math.max(...r.q.map((p,i)=>Math.hypot(p.x-old.anchor.q[i].x,p.y-old.anchor.q[i].y))):null;
+ const samePose=delta===null?null:delta<Math.min(w,h)*.045;
+ const f={f:++t.seq,ms:round(now-start),shown:round(presented),size:[w,h],ok:r.ok,stage:r.ok?'accepted':rprof?.stage??'other',events:[],torch:lit,
+   q:r.ok?r.q.map(p=>[round(p.x/w,1000),round(p.y/h,1000)]):null,delta:round(delta,10),same:samePose};
+ if(r.ok){t.run=samePose&&old.width===w&&old.height===h&&now-old.at<PilotConfirm.WINDOW_MS?t.run+1:1;t.longest=Math.max(t.longest,t.run);
+ f.unclear=r.readings.filter(x=>x==='Unclear').length;f.id=({number:'full-id',review:'review','not-id-sheet':'not-id-sheet'})[r.studentRead?.kind]??null;f.corrected=Boolean(r.studentRead?.translation);}
+ else{t.run=0;if(t.lastReject!==null){if(t.rejectGaps.length===300)t.rejectGaps.shift();t.rejectGaps.push(f.ms-t.lastReject);}t.lastReject=f.ms;
+ if(f.stage==='grid-edge'){t.edgeCount++;f.edges=(rprof?.badEdges??[]).slice(0,24);}if(f.stage==='fewer-than-48-rows')f.reliable=rprof?.maxReliable??null;}
+ if(t.frames.length===300){t.frames.shift();t.dropped++;}t.frames.push(f);return f;
+}
+function windowEvent(code,s,now,detail=null){if(!s||!trace)return;if(code==='opened')s.traceId=++trace.opened;
+ const e=[s.traceId,code,s.frames.length,round(now-start),detail];
+ if(code!=='opened'&&code!=='added')trace.closed[code]=(trace.closed[code]??0)+1;
+ const out=cur?cur.events:trace.between;if(out.length===300)out.shift();out.push(e);
+}
+function snapshotTrace(){if(!trace)return null;const t=trace,g=[...t.rejectGaps].sort((a,b)=>a-b),i=(g.length-1)/2;
+ return {frames:t.frames.slice(),dropped:t.dropped,processed:t.seq,opened:t.opened,closed:{...t.closed},longest:t.longest,edgeCount:t.edgeCount,medianRejectGap:g.length?(g[Math.floor(i)]+g[Math.ceil(i)])/2:null,between:t.between.slice()};}
+function exportTrace(rows){if(blankSession||!selectedPracticeKey())return [];return rows.filter(r=>r.practiceOnly===true).slice(-8).map(r=>({build:r.build,form:/^[QH][1-4]$/.test(r.form)?r.form:null,result:r.result,ms:r.attemptMs??null,studentResult:r.studentCheck?.reason??null,firstValidMs:r.timing?.firstValidMs??null,
+ blankReview:r.blankReview??null,comparison:r.comparison?{correct:r.comparison.correct,review:r.comparison.safeReview.length,wrong:r.comparison.silentWrong.length}:null,timeline:r.timing?.timeline??null,accuracy:r.accuracy??null}));}
+
+function camState(){const t=stream?.getVideoTracks()[0];return {track:t?{state:t.readyState,muted:t.muted,enabled:t.enabled}:null,video:{ready:v.readyState,paused:v.paused,width:v.videoWidth,height:v.videoHeight,time:Number.isFinite(v.currentTime)?Math.round(v.currentTime*1000):null},visibility:document.visibilityState};}
+function camEvent(type){if(active&&frameDiag&&frameDiag.events.length<24)frameDiag.events.push({type,ms:Math.round(performance.now()-start),state:camState()});}
+document.addEventListener('visibilitychange',()=>camEvent('visibility'));
+for(const k of ['pause','playing','waiting','stalled','loadedmetadata','resize','ended'])v.addEventListener(k,()=>camEvent('video-'+k));
+function skipFrame(d,why){d.skip[why]=(d.skip[why]??0)+1;}
+function camDiagnosis(d){const s=camState();if(s.visibility==='hidden')return 'hidden';if(!s.track||s.track.state==='ended')return 'track-ended';if(s.track.muted)return 'track-muted';if(s.video.paused)return 'video-paused';if(!d.callbacks)return 'no-callback';if(d.skip['no-dimensions'])return 'no-dimensions';if(d.skip['repeated-time'])return 'repeated-time';return 'no-processed-frame';}
+const message=(t,s='')=>{if(by('status').textContent!==t)by('status').textContent=t;by('status').dataset.state=s;const flash=by('flash');flash.hidden=!stream||!s;flash.dataset.state=s;flash.textContent=t;};
+function expire(now){
+  if(!active || !stream)return false;
+  if(windowRead&&now-windowRead.at>=PilotConfirm.WINDOW_MS){
+    const close=windowRead;windowRead=null;windowEvent('deadline',close,now);
+    if(close.frames.length>=2&&now-close.lastAt<=200&&close.latestValid){finishWindow(close,now,'deadline');return true;}
+  }
+  const detected=firstSeen!==null,limit=detected?5000:10000;
+  if(now-(detected?firstSeen:start)<limit)return false;
+  active=false;windowRead=null;previewFrames=new WeakMap();if(frameDiag)frameDiag.end=camState();const reason=frameDiag&&perf.frames===0?noFramesMessage:detected?'Form found, but the camera could not confirm a reliable result. Try again.':'Form not found within ten seconds. Check corner marks, focus and lighting.';
+  records.push({practiceOnly:Boolean(selectedPracticeKey()),build,frameSize,timing:timing(),mode:'live',layout:layout.options[layout.selectedIndex].text,form:form.value||null,result:detected?'read-timeout':'not-found',reason,detail:lastReason||null,attemptMs:Math.round(now-start),placementMs:detected?Math.round(firstSeen-start):null});
+  message(reason+(lastReason?' '+lastReason:''),'amber');by('again').hidden=false;
+  canSaveFrame=lastVideoTime>=0&&cnv.width>0&&cnv.height>0;by('save-frame').hidden=true;return true;
+}
+function reset(source="reused"){previewFrames=new WeakMap();clearBlankReview();trace=newTrace();cur=null;rprof=null;clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';const token=++generation;canSaveFrame=false;lastReason='';frameSize=null;const tr=stream?.getVideoTracks()[0]?.getSettings?.()??{};perf={label:by('attempt-label').value,camera:{width:tr.width??null,height:tr.height??null,frameRate:tr.frameRate??null,focusMode:tr.focusMode??null},frames:0,rejected:0,detected:0,framePreparationMs:0,readerMs:0,firstFrameMs:null,firstFourCandidatesMs:null,firstShapePassMs:null,firstValidMs:null,firstValidFrame:null,firstPresented:null,lastPresented:null,motionResets:0,rejectedDuringConfirmation:0,reasons:{},prep:[],reader:[],draw:[],readback:[],grayscale:[],confirmation:null};by('save-frame').hidden=true;active=true;firstSeen=null;windowRead=null;lastVideoTime=-1;start=performance.now();frameDiag={source,atStart:camState(),driver:v.requestVideoFrameCallback?'video-callback':'timer',callbacks:0,firstCallbackMs:null,firstProcessedMs:null,skip:{},events:[],watchdog:null,end:null,idSamples:[],idFrames:0,idCounts:{},idWindow:null};perf.frameDiagnostics=frameDiag;by('details').textContent='';by('again').hidden=true;message('Show the whole cut form inside the camera view.');loop(token);
+  setTimeout(()=>{if(active&&generation===token&&stream&&perf.frames===0){frameDiag.watchdog={ms:Math.round(performance.now()-start),cause:camDiagnosis(frameDiag),state:camState()};message(noFramesMessage,'amber');}},1500);
+  const tick=()=>{if(active&&generation===token&&stream&&!expire(performance.now()))setTimeout(tick,125);}; setTimeout(tick,125);
+}
+function pixels(source,w,h){const began=performance.now(), f=Math.min(1,1600/Math.max(w,h)), cw=Math.round(f*w),ch=Math.round(f*h);if(cnv.width!==cw)cnv.width=cw;if(cnv.height!==ch)cnv.height=ch;ctx.drawImage(source,0,0,cnv.width,cnv.height);const drawn=performance.now();frameSize={sourceWidth:w,sourceHeight:h,processedWidth:cnv.width,processedHeight:cnv.height};
+const {data}=ctx.getImageData(0,0,cnv.width,cnv.height),size=cnv.width*cnv.height, pixelsRead=performance.now();if(gray?.length!==size)gray=new Uint8Array(size);const g=gray;
+for(let i=0;i<g.length;i++)g[i]=(77*data[i*4]+150*data[i*4+1]+29*data[i*4+2])>>8;
+const profile=perf&&source===v?{timelineProbe:true,itemProbe:Boolean(selectedPracticeKey())}:null, prepared=performance.now(), result=PilotOMR.read(g,cnv.width,cnv.height,layouts[Number(layout.value)],profile);rprof=profile;if(profile){const done=performance.now();perf.frames++;perf[result.ok?"detected":"rejected"]++;perf.framePreparationMs+=prepared-began;perf.readerMs+=done-prepared;perf.prep.push(prepared-began);perf.draw.push(drawn-began);perf.readback.push(pixelsRead-drawn);perf.grayscale.push(prepared-pixelsRead);perf.reader.push(done-prepared);if(perf.firstFrameMs===null)perf.firstFrameMs=began-start;if(perf.firstFourCandidatesMs===null&&profile.cornerCandidates>=4)perf.firstFourCandidatesMs=done-start;if(perf.firstShapePassMs===null&&profile.shapePassed)perf.firstShapePassMs=done-start;if(!result.ok){perf.reasons[profile.stage]=(perf.reasons[profile.stage]??0)+1;if(perf.firstValidFrame!==null)perf.rejectedDuringConfirmation++;}}if(!(profile&&result.ok))return result;
+const idInfo={};const studentRead=practice.value?PilotIDTranslation.read(g,cnv.width,cnv.height,PilotOMR.homography(layouts[Number(layout.value)].marks,result.q),idInfo):null;
+if(studentRead&&frameDiag){const d=frameDiag,k=studentRead.kind==='number'?'full-id':studentRead.kind;d.idFrames++;d.idCounts[k]=(d.idCounts[k]??0)+1;const sample={frame:perf.frames,ms:Math.round(performance.now()-start),kind:k,...idInfo};if(d.idSamples.length<8)d.idSamples.push(sample);else d.idLast=sample;}
+return {...result,rowDiagnostics:profile.rowDiagnostics,studentRead,...(profile.itemScores?{itemScores:profile.itemScores,width:cnv.width,height:cnv.height}:null)};}
+function same(a,b){return a.q.every((p,i)=>Math.hypot(p.x-b.q[i].x,p.y-b.q[i].y)<Math.min(cnv.width,cnv.height)*.045);}
+function clearBlankReview(){
+  blankSession=null;
+  const panel=by('blank-review');
+  panel.hidden=true;panel.replaceChildren();by('choose').disabled=false;by('start').disabled=false;syncPracticeLog();
+}
+function snapshotForReview(frame){
+  if(!frame?.q||gray?.length!==cnv.width*cnv.height)return null;
+  return {gray:gray.slice(),w:cnv.width,h:cnv.height,q:frame.q.map(({x,y})=>({x,y}))};
+}
+function rememberReviewFrame(frame){
+  // A resolved blank needs unanimous Skipped votes; a frame with no Skipped cannot supply its evidence.
+  if(frame.readings.includes("Skipped")){const photo=snapshotForReview(frame);if(photo)previewFrames.set(frame,photo);}
+}
+const reviewAngles=Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
+function reviewProjection(frame,L){
+  const {q,gray,w,h}=frame;
+  if(!q||gray?.length!==w*h||w<2||h<2)return null;
+  const map=PilotOMR.homography(L.marks,q);if(!map)return null;
+  const sample=(x,y)=>{const [u,v]=map(x,y),ix=Math.floor(u),iy=Math.floor(v);return ix>=0&&ix<w&&iy>=0&&iy<h?gray[iy*w+ix]:NaN;};
+  return {sample};
+}
+function reviewCropQuality(projection,L,i){
+  const {sample}=projection,row=L.rows[i],r=L.radius,contrasts=[];
+  const median=items=>[...items].sort((a,b)=>a-b)[Math.floor(items.length/2)];
+  for(const [x,y] of row){
+    const at=(u,v,k)=>sample(x+u*r*k,y+v*r*k);
+    const surrounding=reviewAngles.map(([u,v])=>at(u,v,1.32));
+    const outline=reviewAngles.map(([u,v])=>Math.min(at(u,v,.8),at(u,v,.95),at(u,v,1.08)));
+    const core=[sample(x,y),...reviewAngles.map(([u,v])=>at(u,v,.24)),...reviewAngles.map(([u,v])=>at(u,v,.48))];
+    if([...surrounding,...outline,...core].some(v=>!Number.isFinite(v)))return null;
+    const paper=median(surrounding),contrast=paper-median(outline);
+    // White stock is normal; clipping is a hotspot brighter than nearby paper,
+    // or a saturated area where the expected printed outline has washed out.
+    if(contrast<24||outline.filter(v=>v>=249).length>=4||
+      (paper<=243&&core.filter(v=>v>=249).length>=2))return null;
+    contrasts.push(contrast);
+  }
+  const typical=median(contrasts),weakest=Math.min(...contrasts);
+  return weakest>=.5*typical?typical+weakest:null;
+}
+function chooseRowPreview(frames,L,i){
+  let best=null, high=-Infinity;
+  for(const frame of frames){
+    const p=reviewProjection(frame,L);if(!p)continue;
+    const quality=reviewCropQuality(p,L,i);
+    if(quality!==null&&quality>=high){best=p;high=quality;}
+  }
+  return best;
+}
+function rowCrop(frames,L,i){
+  const p=chooseRowPreview(frames,L,i);if(!p)return null;
+  const row=L.rows[i],[first,y]=row[0],last=row.at(-1)[0],dy=L.radius+.25;
+  const minX=first-L.radius-1,maxX=last+L.radius+1,dw=240,dh=Math.round(dw*2*dy/(maxX-minX));
+  const crop=document.createElement("canvas");crop.width=dw;crop.height=dh;
+  crop.setAttribute("role","img");crop.setAttribute("aria-label","Camera crop for item "+(i+1));
+  const cc=crop.getContext("2d"),out=cc.createImageData(dw,dh);
+  for(let j=0;j<dh;j++)for(let k=0;k<dw;k++){
+    const px=p.sample(minX+(k+.5)*(maxX-minX)/dw,y-dy+(j+.5)*2*dy/dh);
+    if(!Number.isFinite(px))return null;
+    const dst=(j*dw+k)*4;out.data[dst]=out.data[dst+1]=out.data[dst+2]=px;out.data[dst+3]=255;
+  }
+  cc.putImageData(out,0,0);return crop;
+}
+function confirmBlanks(readings,frames,done){
+  const items=readings.flatMap((r,i)=>r==='Skipped'?[i]:[]);
+  if(!items.length){done(readings,null);return false;}
+  const L=layouts[Number(layout.value)],session={items:new Set(items),answers:readings.slice(),started:performance.now()};
+  blankSession=session;syncPracticeLog();by('again').hidden=true;by('choose').disabled=true;by('start').disabled=true;
+  matchStatus.hidden=true;matchStatus.textContent='';clearAnswerOverlay();
+  const panel=by('blank-review'),heading=document.createElement('h2'),intro=document.createElement('p');
+  heading.textContent='Confirm blanks';intro.textContent='Check the original answer sheet before confirming any blank. The preview may hide faint marks.';
+  panel.replaceChildren(heading,intro);if(!stream){const discard=document.createElement('button');discard.type='button';discard.textContent='Discard photo review';discard.onclick=()=>{stop();message('Photo review discarded.');};panel.append(discard);}panel.hidden=false;
+  function update(){
+    const n=session.items.size;
+    message('Confirm '+n+(n===1?' apparent blank':' apparent blanks')+' before scoring.','amber');
+    by('details').textContent=readings.filter(r=>L.letters.includes(r)).length+' answers read • '+n+' to confirm • No score yet';
+  }
+  update();
+  for(const i of items){
+    const row=document.createElement('fieldset'),label=document.createElement('legend'),choices=document.createElement('div');
+    row.dataset.item=String(i+1);label.textContent='Check item '+(i+1)+' on paper';choices.className='controls';row.append(label);
+    let crop=null;try{crop=rowCrop(frames,L,i);}catch{}
+    if(!crop){
+      const fallback=document.createElement('p');fallback.textContent='No reliable image for this row. Discard this attempt rather than guessing.';row.append(fallback);panel.append(row);continue;
+    }
+    row.append(crop);
+    for(const [value,title] of [['Skipped','Left blank'],...[...L.letters].map(letter=>[letter,letter]),['Double','Double / invalid']]){
+      const button=document.createElement('button');button.type='button';button.textContent=title;
+      button.onclick=()=>{
+        if(blankSession!==session||!session.items.delete(i))return;
+        session.answers[i]=value;row.remove();
+        if(session.items.size){update();panel.querySelector('button')?.focus();return;}
+        const stats={count:items.length,confirmMs:Math.max(0,Math.round(performance.now()-session.started))};
+        clearBlankReview();done(session.answers,stats);if(!by('again').hidden)by('again').focus();
+      };
+      choices.append(button);
+    }
+    row.append(choices);panel.append(row);
+  }
+  return true;
+}
+function display(readings,elapsed,photo=false,student=null,blankReview=null){
+  const skip=[],double=[],unclear=[];readings.forEach((x,i)=>{if(x==='Skipped')skip.push(i+1);else if(x==='Double')double.push(i+1);else if(x==='Unclear')unclear.push(i+1);});
+  const expected=expectedMarks[Number(layout.value)][form.value];
+  const comparison=expected?{correct:0,safeReview:[],silentWrong:[]}:null;
+  if(comparison)readings.forEach((got,i)=>{
+    const wanted=expected[i],actual=wanted.startsWith('Faint:')?wanted.slice(6):wanted;
+    if(got===actual)comparison.correct++;
+    else if(got==='Unclear')comparison.safeReview.push({item:i+1,wanted,got});
+    else comparison.silentWrong.push({item:i+1,wanted,got});
+  });
+  const review=double.length+unclear.length+(comparison?.silentWrong.length||0)+(student&&student.kind!=='matched'?1:0);
+  if(student){matchStatus.hidden=false;matchStatus.textContent=student.kind==='matched'?'Fictional student '+student.number+' - '+student.student.name+' assigned for this session.':'Student not assigned. '+student.reason;}
+  else if(photo&&practice.value){matchStatus.hidden=false;matchStatus.textContent='Photo checks do not assign a student. Use live scanning.';}
+  message(photo?'Photo read • check only':review?'Scan read • review needed':'✓ Scan accepted',photo||review?'amber':'green');
+  const placement=photo||firstSeen===null?null:Math.round(firstSeen-start);
+  const tick=Number.isFinite(elapsed)?' • '+(placement/1000).toFixed(2)+' s to find form; '+(elapsed/1000).toFixed(2)+' s to read':'';
+  by('details').textContent='Confirmed blank (no point): '+(skip.join(', ')||'none')+' | Double: '+(double.join(', ')||'none')+' | Unclear: '+(unclear.join(', ')||'none')+tick+'\n'+readings.map((x,i)=>(i+1)+':'+({Skipped:'—',Double:'×',Unclear:'?'}[x]||x)).join('  ');
+    const compare=comparison===null?'':comparison.correct===60?'\nPilot comparison: all 60 matched.':'\nPilot comparison: '+comparison.correct+' correct, '+comparison.safeReview.length+' safe review, '+comparison.silentWrong.length+' silent wrong. '+(comparison.silentWrong.length?'Wrong items: '+comparison.silentWrong.map(x=>x.item).join(', '):'');
+  by('details').textContent+=compare;
+  records.push({blankReview,build,frameSize,timing:photo?null:timing(),form:form.value||null,comparison,placementMs:placement,mode:photo?'photo':'live',layout:layout.options[layout.selectedIndex].text,elapsedFromFirstDetectionMs:elapsed,attemptMs:start===null?null:Math.round(performance.now()-start),result:review?'review':'read',studentCheck:student?{status:student.kind,reason:student.code??(student.kind==='matched'?'matched':'review')}:null,readings,...(student?{studentAssignment:student.kind}:null)});
+}
+function stop(){previewFrames=new WeakMap();gray=null;if(blankSession){by("details").textContent="";message("Unfinished blank review discarded.");}clearBlankReview();clearAnswerOverlay();matchStatus.hidden=true;matchStatus.textContent='';generation++;canSaveFrame=false;by('save-frame').hidden=true;active=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;v.hidden=true;by('camera-frame').hidden=true;by('setup').hidden=false;by('flash').hidden=true;layout.disabled=false;form.disabled=false;practice.disabled=Number(layout.value)!==0;by('start').hidden=false;by('stop').hidden=true;by('torch').hidden=true;by('again').hidden=true;}
+function clearAnswerOverlay(){
+  const pic=by('scan-result-frame'), svg=by('scan-marks');
+  pic.hidden=true;svg.setAttribute("hidden","");svg.replaceChildren();
+  if(pic.width!==1)pic.width=1;if(pic.height!==1)pic.height=1;
+}
+function showAnswerOverlay(frame,readings){
+  const li=Number(layout.value),L=layouts[li],known=expectedMarks[li][form.value];
+  const map=PilotOMR.homography(L.marks,frame.q);
+  if(!map)return;
+  const svg=by('scan-marks'),pic=by('scan-result-frame'),w=cnv.width,h=cnv.height;
+  const points=readings.flatMap((value,i)=>{
+    const option=L.letters.indexOf(value);
+    if(option<0||(known&&known[i].replace('Faint:','')!==value))return [];
+    const [x,y]=L.rows[i][option];
+    const ring=Array.from({length:16},(_,k)=>{
+      const t=k*Math.PI/8;
+      return map(x+L.radius*Math.cos(t),y+L.radius*Math.sin(t));
+    });
+    const center=map(x,y);
+    return [...ring,center].flat().every(Number.isFinite)?[{ring,center}]:[];
+  });
+  if(!points.length)return;
+  const svgnode=(tag,props)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(props))el.setAttribute(k,String(v));return el;};
+  const margin=Math.max(6,Math.round(Math.min(w,h)*.015));
+  const top=Math.max(0,Math.min(...points.map(p=>p.center[1]))-margin);
+  const bottom=Math.min(h,Math.max(...points.map(p=>p.center[1]))+margin),span=Math.max(1,bottom-top);
+  const left=Math.max(0,Math.min(...points.map(p=>p.center[0]))-margin*2);
+  const right=Math.min(w,Math.max(...points.map(p=>p.center[0]))+margin*2);
+  // Match each reveal to the sweep crossing that bubble from top to bottom.
+  const rings=points.map(({center,ring})=>{
+    const target=Math.max(0,Math.min(1,(center[1]-top)/span));
+    let low=0,high=1;
+    // The easing curve for the sweep is cubic-bezier(0,0,.58,1).
+    for(let k=0;k<16;k++){const t=(low+high)/2,y=3*t*t-2*t*t*t;if(y<target)low=t;else high=t;}
+    const t=(low+high)/2,easedX=1.74*(1-t)*t*t+t*t*t;
+    return svgnode('polygon',{class:'scan-selected',points:ring.map(p=>p.join(',')).join(' '),style:'--hit:'+Math.round(easedX*850)+'ms'});
+  });
+  const pen=svgnode('rect',{class:'scan-pencil',x:left,y:top,width:Math.max(1,right-left),height:Math.max(2,w*.004),rx:2,style:'--travel:'+span+'px'});
+  pic.width=w;pic.height=h;pic.getContext('2d').drawImage(cnv,0,0);
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.replaceChildren(...rings,pen);
+  pic.hidden=false;svg.removeAttribute("hidden");by("flash").hidden=true;
+}
+function finishWindow(snapshot,now,cause,readings=PilotConfirm.resolve(snapshot.frames)){
+ if(cause!=='deadline')windowEvent(snapshot.frames.length>=PilotConfirm.MAX_FRAMES?'capped':'settled',snapshot,now);
+  active=false;windowRead=null;
+  perf.confirmation={cause,frames:snapshot.frames.length,elapsedMs:Math.round(now-snapshot.at),unclearByFrame:snapshot.frames.map(frame=>frame.rowDiagnostics??[]),disagreements:readings.flatMap((out,i)=>new Set(snapshot.frames.map(f=>f.readings[i])).size>1?[{item:i+1,settled:out!=='Unclear'}]:[])};
+  const elapsed=Math.round(now-firstSeen), attemptMs=Math.round(now-start);
+  const initial=readings;
+  const score=(readings,blankReview)=>{
+  let student=null,diagnosticIds=null;
+  if(practice.value){
+    const id=practice.value,seen=seenByClass.get(id)??new Set(),windowId=PilotIDTranslation.forWindow(snapshot.frames.map(f=>f.studentRead));
+    if(frameDiag){const ids=windowId.ids.filter(f=>f?.kind==='number'),full=ids.length,conflict=full>1&&ids.some(f=>f.number!==ids[0].number);frameDiag.idWindow={full,other:snapshot.frames.length-full,conflict,answersSettledBeforeId:!readings.includes('Unclear')&&PilotRoster.idWindowState(windowId.ids).state==='waiting',translationInconsistent:windowId.inconsistent};frameDiag.end=camState();}
+    const result=PilotRoster.matchWindow(windowId.ids,PilotRoster.rosters[id]??[],seen);
+    diagnosticIds=windowId.ids;
+    student=result;
+    if(frameDiag)frameDiag.idWindow.usedCorrectedMatch=result.kind==='matched'&&windowId.ids.some(f=>f?.kind==='number'&&f.translation);
+    if(result.kind==='matched'){assignments.push({classId:id,studentNumber:result.number,readings:[...readings]});seen.add(result.number);seenByClass.set(id,seen);}
+  }
+  display(readings,elapsed,false,student,blankReview);records.at(-1).attemptMs=attemptMs;by('again').hidden=false;
+  const key=selectedPracticeKey();
+  if(key&&records.length){const last=records.at(-1);last.practiceOnly=true;try{last.accuracy=PilotPracticeAccuracy.summarize({key,form:form.value,records:snapshot.frames,final:readings,initial,student,ids:diagnosticIds,checkedId:Boolean(practice.value),cause});}catch(err){console.warn('Practice diagnostic unavailable');}}
+  if(!blankReview)try{showAnswerOverlay(snapshot.shape,readings);}catch(err){clearAnswerOverlay();console.warn('Answer overlay unavailable:',err.message);}
+  };
+  const photos=readings.includes("Skipped")?snapshot.frames.map(frame=>previewFrames.get(frame)).filter(Boolean):[];
+  previewFrames=new WeakMap();
+  try{confirmBlanks(readings,photos,score);}finally{photos.length=0;}
+}
+function loop(token){
+  if(!active||token!==generation||!stream)return;
+  const d=frameDiag;
+  const proceed=(_callbackTime,meta)=>{
+    if(d){d.callbacks++;if(d.firstCallbackMs===null&&d===frameDiag)d.firstCallbackMs=Math.round(performance.now()-start);}
+    if(!active||token!==generation||!stream){if(d)skipFrame(d,token!==generation?'old-attempt':!stream?'no-stream':'inactive');return;}
+    if(d&&(!v.videoWidth||v.currentTime===lastVideoTime))skipFrame(d,!v.videoWidth?'no-dimensions':'repeated-time');
+    if(perf&&Number.isFinite(meta?.presentedFrames)){if(perf.firstPresented===null)perf.firstPresented=meta.presentedFrames;perf.lastPresented=meta.presentedFrames;}
+    if(expire(performance.now()))return;
+    if(v.videoWidth&&v.currentTime!==lastVideoTime){if(d&&d.firstProcessedMs===null){d.firstProcessedMs=Math.round(performance.now()-start);if(d.watchdog)message('Show the whole cut form inside the camera view.');}lastVideoTime=v.currentTime;const r=pixels(v,v.videoWidth,v.videoHeight),now=performance.now();
+      cur=capture(r,now,meta?.presentedFrames,windowRead);
+      if(r.ok){
+        // A verified late frame can close the existing window, but never votes in it.
+        if(windowRead&&now-windowRead.at>=PilotConfirm.WINDOW_MS&&windowRead.width===cnv.width&&windowRead.height===cnv.height&&same(windowRead.anchor,r)){if(expire(now)){cur=null;return;}}
+        if(firstSeen===null){firstSeen=now;if(perf){perf.firstValidMs=now-start;perf.firstValidFrame=perf.frames;}}
+        if(windowRead&&(now-windowRead.at>=PilotConfirm.WINDOW_MS||windowRead.width!==cnv.width||windowRead.height!==cnv.height||!same(windowRead.anchor,r))){
+          if(perf)perf.motionResets++;windowEvent(now-windowRead.at>=PilotConfirm.WINDOW_MS?'deadline':windowRead.width!==cnv.width||windowRead.height!==cnv.height?'size-change':'pose-change',windowRead,now,cur?.delta??null);
+          windowRead=null;
+        }
+        if(!windowRead){
+          rememberReviewFrame(r);
+          windowRead={anchor:r,shape:r,at:now,lastAt:now,frames:[r],width:cnv.width,height:cnv.height,latestValid:true};
+          const thisWindow=windowRead;windowEvent('opened',thisWindow,now);
+          setTimeout(()=>{if(active&&token===generation&&windowRead===thisWindow)expire(performance.now());},PilotConfirm.WINDOW_MS);
+        }else{
+          windowRead.latestValid=true;windowRead.shape=r;
+          if(now-windowRead.lastAt>=PilotConfirm.MIN_SAMPLE_GAP_MS){
+            rememberReviewFrame(r);windowRead.frames.push(r);windowRead.lastAt=now;windowEvent('added',windowRead,now);
+            const readings=PilotConfirm.resolve(windowRead.frames);
+            if(PilotRoster.canFinish(readings,PilotIDTranslation.forWindow(windowRead.frames.map(f=>f.studentRead)).ids,Boolean(practice.value))||windowRead.frames.length>=PilotConfirm.MAX_FRAMES){
+              finishWindow(windowRead,now,readings.includes('Unclear')?'sample-cap':'settled',readings);cur=null;return;
+            }
+          }
+        }
+        message('Form found. Hold still.');
+      }else{windowEvent('rejected-frame:'+(cur?.stage??'other'),windowRead,now);windowRead=null;lastReason=r.reason;message(r.reason);}
+    } cur=null;if(!expire(performance.now()))loop(token);
+  };
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(proceed);else setTimeout(proceed,55);
+}
+by('start').onclick=async()=>{try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Live camera requires an HTTPS page (or localhost). Use a saved photo to check this copy.');
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  v.srcObject=stream;v.hidden=false;by('camera-frame').hidden=false;await v.play();by('setup').hidden=true;by('start').hidden=true;by('stop').hidden=false;layout.disabled=true;form.disabled=true;practice.disabled=true;
+  const track=stream.getVideoTracks()[0];for(const k of ['ended','mute','unmute'])track.addEventListener(k,()=>{if(stream?.getVideoTracks()[0]===track)camEvent('track-'+k);});lit=false;by('torch').textContent='Turn on light';by('torch').hidden=!track.getCapabilities?.().torch;reset('opened');
+}catch(e){stop();message(e.name==='NotAllowedError'?'Camera access was denied. Allow camera access or choose a saved photo.':e.message,'amber');}};
+by('stop').onclick=()=>{stop();message('Camera stopped.');};by('again').onclick=()=>{if(!blankSession)reset('reused');};
+by('torch').onclick=async()=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!lit}]});lit=!lit;by('torch').textContent=lit?'Turn off light':'Turn on light';}catch{message('Your browser could not turn on the light.','amber');}};
+by('choose').onclick=()=>{if(!blankSession)by('photo').click();};by('photo').onchange=async(e)=>{if(!e.target.files.length)return;stop();try{start=performance.now();const im=await createImageBitmap(e.target.files[0]);const r=pixels(im,im.width,im.height);im.close();if(!r.ok){message(r.reason,'amber');by('details').textContent='';records.push({build,frameSize,mode:'photo',result:'unread',reason:r.reason});}else {const photo=r.readings.includes('Skipped')?snapshotForReview(r):null;confirmBlanks(r.readings,photo?[photo]:[],(confirmed,stats)=>{
+ display(confirmed,null,true,null,stats);
+ const key=selectedPracticeKey();
+ if(key){const last=records.at(-1);last.practiceOnly=true;last.accuracy=PilotPracticeAccuracy.summarize({key,form:form.value,records:[r],final:confirmed,initial:r.readings,checkedId:false});}
+});}}catch{message('Could not open that image.','amber');}e.target.value='';};
+by('log').onclick=()=>{if(blankSession||!selectedPracticeKey())return;const a=document.createElement('a');a.download='Ednovera-5T-BR-practice-log.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(exportTrace(records))],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+window.addEventListener('pagehide',stop);
+</script></html>

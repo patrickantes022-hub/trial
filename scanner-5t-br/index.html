@@ -38,7 +38,7 @@ a{color:#145183}.print{display:flex;flex-wrap:wrap;gap:6px 14px}
 <p class="print"><strong>Pre-shaded:</strong> <a href="Ednovera_60_quarter_ABCD_sample.pdf">4-up A–D</a><a href="Ednovera_60_half_ABCD_sample.pdf">2-up A–D</a><a href="Ednovera_60_half_ABCDE_sample.pdf">2-up A–E</a></p><small>Print A4 at <strong>Actual size (100%)</strong>. On each sheet, the top corner-square centers should be <strong>88 mm</strong> apart; the left pair is <strong>131.5 mm</strong> apart. Before cutting, check that all 16 large corners and all 16 small Student No. alignment squares print in full. Cut on the dashed lines. Test one hand-shaded sheet: the answer bubbles are 4 mm across and number bubbles are 3 mm across.</small></section>
 <section><strong>2. Scan one cut form</strong><label for="expected-form"><small>Practice answer key (match the Q on your card)</small></label><div class="controls"><select id="expected-form"><option value="">Off (your own marks)</option></select></div><p id="attempt-key" role="status" hidden></p><label for="attempt-label">Choose the attempt type before tapping Next attempt </label><select id="attempt-label"><option value="already-aimed">Already aimed</option><option value="place-after-start">Place after start</option></select><div class="controls"><button id="start">Open camera</button><button id="torch" hidden>Turn on light</button><button id="stop" hidden>Stop camera</button><button id="again" hidden>Next attempt</button><button id="save-frame" hidden>Save this frame</button></div>
 <div id="camera-frame" hidden><video id="video" playsinline autoplay muted hidden></video><canvas id="scan-result-frame" aria-hidden="true" hidden></canvas><svg id="scan-marks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" hidden></svg><div id="flash" aria-hidden="true" hidden></div></div><div id="status" role="status">Ready. Keep all four black corner marks visible.</div>
-<section id="blank-review" aria-label="Confirm blank answers" hidden></section><p id="student-match" hidden></p><p id="details"></p><input type="file" id="photo" accept="image/*" hidden><button id="choose" type="button">Check a saved photo</button> <button id="log">Export practice-only log</button>
+<section id="blank-review" aria-label="Confirm blank answers" hidden></section><p id="student-match" hidden></p><p id="details"></p><input type="file" id="photo" accept="image/*" hidden><button id="choose" type="button">Check a saved photo</button> <span id="practice-export"><button id="log" type="button">Download practice log</button> <button id="copy-log" type="button">Copy practice log</button><span id="log-status" role="status"></span><textarea id="log-text" readonly hidden rows="5" aria-label="Practice log text"></textarea></span>
 <p><small>Photo mode is diagnostic only. Live scans confirm marks across separate camera frames.</small></p></section></main>
 <script src="omr-grid-cut-accuracy-local.js"></script><script src="layout-data.js"></script><script src="confirm-window-local.js"></script><script src="student-number-window-local.js"></script><script src="header-anchor-translation-local.js"></script><script src="student-number-translation-local.js"></script><script src="practice-accuracy-local.js?v=18b702e"></script><script>
 const by=id=>document.getElementById(id), v=by('video'),layout=by('layout');
@@ -50,7 +50,7 @@ let attemptKey=null;
 function lockAttemptKey(){const name=form.value,index=Number(layout.value);attemptKey={name,index,key:selectedPracticeKey(index,name)};form.disabled=true;const hint=by("attempt-key");hint.textContent="This attempt: "+(attemptKey.key?name:"own marks");hint.hidden=false;return attemptKey;}
 function unlockAttemptKey(){form.disabled=false;}
 let blankSession=null, previewFrames=new WeakMap();
-function syncPracticeLog(){by('log').hidden=!selectedPracticeKey()||Boolean(blankSession);by('log').disabled=Boolean(blankSession);}
+function syncPracticeLog(){const hidden=!selectedPracticeKey()||Boolean(blankSession);by('practice-export').hidden=hidden;for(const id of ['log','copy-log']){by(id).hidden=hidden;by(id).disabled=hidden;}const field=by('log-text');field.hidden=true;field.value='';by('log-status').textContent='';}
 layout.onchange=()=>{forms();syncPracticeLog();};form.onchange=syncPracticeLog;forms();syncPracticeLog();
 const cnv=document.createElement('canvas'),ctx=cnv.getContext('2d',{willReadFrequently:true});
 let stream=null,active=false,windowRead=null,firstSeen=null,start=null,generation=0,lastVideoTime=-1,lit=false,records=[],canSaveFrame=false,lastReason='',frameSize=null,gray=null,perf=null;
@@ -304,7 +304,7 @@ function finishWindow(snapshot,now,cause,readings=PilotConfirm.resolve(snapshot.
   }
   display(readings,elapsed,false,student,blankReview,keySnapshot);records.at(-1).attemptMs=attemptMs;by('again').hidden=false;
   const key=keySnapshot?.key;
-  if(key&&records.length){const last=records.at(-1);last.practiceOnly=true;try{last.accuracy=PilotPracticeAccuracy.summarize({key,form:keySnapshot.name,records:snapshot.frames,final:readings,initial,student,ids:diagnosticIds,checkedId:Boolean(practice.value),cause});}catch(err){console.warn('Practice diagnostic unavailable');}}
+  if(key&&records.length){const last=records.at(-1);last.practiceOnly=true;try{last.accuracy=PilotPracticeAccuracy.summarize({key,form:keySnapshot.name,records:snapshot.frames,final:readings,initial,student,ids:diagnosticIds,checkedId:Boolean(practice.value),cause});}catch(err){console.warn('Practice diagnostic unavailable');}const label=last.accuracy?.studentNo?.assignedFixture;if(label&&/^Q[1-3]$/.test(label))matchStatus.textContent+=' Practice card: '+label+'.';}
   if(!blankReview)try{showAnswerOverlay(snapshot.shape,readings);}catch(err){clearAnswerOverlay();console.warn('Answer overlay unavailable:',err.message);}
   unlockAttemptKey();
   };
@@ -366,6 +366,27 @@ by('choose').onclick=()=>{if(!blankSession)by('photo').click();};by('photo').onc
  if(key){const last=records.at(-1);last.practiceOnly=true;last.accuracy=PilotPracticeAccuracy.summarize({key,form:keySnapshot.name,records:[r],final:confirmed,initial:r.readings,checkedId:false});}
  unlockAttemptKey();
 });}}catch{unlockAttemptKey();message('Could not open that image.','amber');}e.target.value='';};
-by('log').onclick=()=>{if(blankSession||!selectedPracticeKey())return;const a=document.createElement('a');a.download='Ednovera-5T-BR-practice-log.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(exportTrace(records))],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+function practiceExportText(){
+ if(blankSession||!selectedPracticeKey())return null;
+ const rows=exportTrace(records);
+ by('log-text').hidden=true;by('log-text').value='';
+ if(!rows.length){by('log-status').textContent='No completed practice scans to export yet.';return null;}
+ return JSON.stringify(rows);
+}
+function showPracticeLogText(value){
+ if(blankSession||!selectedPracticeKey())return;
+ const field=by('log-text');field.value=value;field.hidden=false;field.focus();field.select();
+ by('log-status').textContent='Select and copy the practice log below.';
+}
+by('log').onclick=()=>{
+ const value=practiceExportText();if(value===null)return;
+ try{const a=document.createElement('a');a.download='Ednovera-5T-BR-practice-log.json';a.href=URL.createObjectURL(new Blob([value],{type:'application/json'}));try{a.click();}finally{setTimeout(()=>URL.revokeObjectURL(a.href),1000);}by('log-status').textContent='If no file appears, tap Copy practice log.';}
+ catch{showPracticeLogText(value);}
+};
+by('copy-log').onclick=async()=>{
+ const value=practiceExportText();if(value===null)return;
+ try{await navigator.clipboard.writeText(value);if(!blankSession&&selectedPracticeKey())by('log-status').textContent='Copied.';}
+ catch{showPracticeLogText(value);}
+};
 window.addEventListener('pagehide',stop);
 </script></html>
